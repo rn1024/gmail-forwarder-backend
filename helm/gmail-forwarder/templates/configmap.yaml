@@ -1,0 +1,34 @@
+{{- if .Values.configMap.create }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "gmail-forwarder.fullname" . }}-config
+  labels:
+    {{- include "gmail-forwarder.labels" . | nindent 4 }}
+data:
+  # Database configuration
+  DB_HOST: {{ .Values.config.database.host | quote }}
+  DB_PORT: {{ .Values.config.database.port | quote }}
+  DB_NAME: {{ .Values.config.database.name | quote }}
+  DB_USER: {{ .Values.config.database.user | quote }}
+  
+  # Gmail API configuration
+  GMAIL_REDIRECT_URL: {{ .Values.config.gmail.redirectUrl | quote }}
+  
+  # SMTP configuration
+  SMTP_HOST: {{ .Values.config.smtp.host | quote }}
+  SMTP_PORT: {{ .Values.config.smtp.port | quote }}
+  
+  # JWT configuration
+  JWT_EXPIRATION: {{ .Values.config.jwt.expiration | quote }}
+  
+  # Logging configuration
+  LOG_LEVEL: {{ .Values.config.logging.level | quote }}
+  LOG_ENCODING: {{ .Values.config.logging.encoding | quote }}
+  
+  # Server configuration
+  SERVER_PORT: {{ .Values.config.server.port | quote }}
+  SERVER_READ_TIMEOUT: {{ .Values.config.server.readTimeout | quote }}
+  SERVER_WRITE_TIMEOUT: {{ .Values.config.server.writeTimeout | quote }}
+  SERVER_IDLE_TIMEOUT: {{ .Values.config.server.idleTimeout | quote }}
+{{- end }}

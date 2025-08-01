@@ -1,0 +1,136 @@
+# Development environment configuration
+# Override default values for development deployment
+
+# Single replica for development
+replicaCount: 1
+
+# Image configuration for development
+image:
+  repository: gmail-forwarder
+  pullPolicy: IfNotPresent
+  tag: "dev"
+
+# Service configuration
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8080
+  nodePort: 30080
+
+# Ingress disabled for local development
+ingress:
+  enabled: false
+
+# Minimal resource limits for development
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# Autoscaling disabled for development
+autoscaling:
+  enabled: false
+
+# Development application configuration
+config:
+  database:
+    host: "localhost"
+    port: 5432
+    name: "gmail_forwarder_dev"
+    user: "postgres"
+  
+  gmail:
+    redirectUrl: "http://localhost:8080/auth/callback"
+  
+  smtp:
+    host: "localhost"
+    port: 1025  # MailHog for development
+  
+  jwt:
+    expiration: "1h"
+  
+  logging:
+    level: "debug"
+    encoding: "console"  # Human-readable logs for development
+  
+  server:
+    port: 8080
+    readTimeout: "30s"
+    writeTimeout: "30s"
+    idleTimeout: "60s"
+
+# Development secrets (not sensitive for local dev)
+secrets:
+  databasePassword: "postgres"
+  gmailClientId: "dev-gmail-client-id"
+  gmailClientSecret: "dev-gmail-client-secret"
+  smtpUsername: "dev@example.com"
+  smtpPassword: "dev-password"
+  jwtSecret: "dev-jwt-secret-key"
+
+# Enable ConfigMap for development
+configMap:
+  create: true
+
+# Health check configuration for development
+healthCheck:
+  enabled: true
+  path: "/health"
+  initialDelaySeconds: 10
+  periodSeconds: 30
+  timeoutSeconds: 3
+  failureThreshold: 5
+  successThreshold: 1
+
+# Metrics configuration for development
+metrics:
+  enabled: true
+  port: 8080
+  path: "/metrics"
+  serviceMonitor:
+    enabled: false  # Disable ServiceMonitor for local development
+
+# Relaxed security context for development
+securityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: false  # Allow root for easier debugging
+  capabilities:
+    drop:
+      - ALL
+
+podSecurityContext:
+  runAsNonRoot: false  # Allow root for easier debugging
+
+# No node selector for development
+nodeSelector: {}
+
+# No tolerations for development
+tolerations: []
+
+# No affinity rules for development
+affinity: {}
+
+# Persistence disabled for development
+persistence:
+  enabled: false
+
+# Development-specific annotations
+podAnnotations:
+  environment: "development"
+  debug: "true"
+
+# Service account configuration
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Image pull secrets (empty for development)
+imagePullSecrets: []
+
+# Name overrides
+nameOverride: ""
+fullnameOverride: ""

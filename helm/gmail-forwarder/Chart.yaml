@@ -1,0 +1,17 @@
+apiVersion: v2
+name: gmail-forwarder
+description: Gmail Forwarder Backend Service
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - gmail
+  - email
+  - forwarder
+  - automation
+home: https://github.com/your-org/gmail-forwarder
+sources:
+  - https://github.com/your-org/gmail-forwarder
+maintainers:
+  - name: Gmail Forwarder Team
+    email: team@example.com

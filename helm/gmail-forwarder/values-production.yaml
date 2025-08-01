@@ -1,0 +1,167 @@
+# Production environment configuration
+# Override default values for production deployment
+
+# Replica count for high availability
+replicaCount: 3
+
+# Image configuration
+image:
+  repository: gmail-forwarder
+  pullPolicy: Always
+  tag: "latest"
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Ingress configuration for production
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: gmail-forwarder.yourdomain.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: gmail-forwarder-tls
+      hosts:
+        - gmail-forwarder.yourdomain.com
+
+# Resource limits for production
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+# Autoscaling configuration
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# Production application configuration
+config:
+  database:
+    host: "postgres-prod.yourdomain.com"
+    port: 5432
+    name: "gmail_forwarder_prod"
+    user: "gmail_forwarder"
+  
+  gmail:
+    redirectUrl: "https://gmail-forwarder.yourdomain.com/auth/callback"
+  
+  smtp:
+    host: "smtp.yourdomain.com"
+    port: 587
+  
+  jwt:
+    expiration: "24h"
+  
+  logging:
+    level: "info"
+    encoding: "json"
+  
+  server:
+    port: 8080
+    readTimeout: "30s"
+    writeTimeout: "30s"
+    idleTimeout: "120s"
+
+# Production secrets (should be set via external secret management)
+secrets:
+  databasePassword: "CHANGE_ME_PROD_DB_PASSWORD"
+  gmailClientId: "CHANGE_ME_PROD_GMAIL_CLIENT_ID"
+  gmailClientSecret: "CHANGE_ME_PROD_GMAIL_CLIENT_SECRET"
+  smtpUsername: "CHANGE_ME_PROD_SMTP_USERNAME"
+  smtpPassword: "CHANGE_ME_PROD_SMTP_PASSWORD"
+  jwtSecret: "CHANGE_ME_PROD_JWT_SECRET"
+
+# Enable ConfigMap for production
+configMap:
+  create: true
+
+# Health check configuration
+healthCheck:
+  enabled: true
+  path: "/health"
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+# Metrics configuration for production monitoring
+metrics:
+  enabled: true
+  port: 8080
+  path: "/metrics"
+  serviceMonitor:
+    enabled: true
+    interval: "30s"
+    scrapeTimeout: "10s"
+    labels:
+      monitoring: "prometheus"
+
+# Security context for production
+securityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+podSecurityContext:
+  fsGroup: 1001
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+
+# Node selector for production nodes
+nodeSelector:
+  node-type: "production"
+
+# Tolerations for production workloads
+tolerations:
+  - key: "production"
+    operator: "Equal"
+    value: "true"
+    effect: "NoSchedule"
+
+# Affinity rules for high availability
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - gmail-forwarder
+          topologyKey: kubernetes.io/hostname
+
+# Persistence for production (if needed)
+persistence:
+  enabled: false
+  storageClass: "fast-ssd"
+  accessModes:
+    - ReadWriteOnce
+  size: 10Gi
+  annotations:
+    volume.beta.kubernetes.io/storage-class: "fast-ssd"
